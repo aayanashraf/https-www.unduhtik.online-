@@ -1,4 +1,4 @@
-﻿const path = require('path');
+const path = require('path');
 const fs = require('fs');
 // Robust TikTok URL Sanitizer & Error Guard
 function sanitizeTikTokUrl(rawUrl) {
@@ -144,9 +144,9 @@ function tikKey(u) { try { const o = new URL(u); o.search = ''; o.hash = ''; ret
 async function fetchTikwmOnce(videoUrl) {
   const start = Date.now();
   for (let attempt = 0; attempt < 3; attempt++) {
-    if (Date.now() - start > 8000) { const e = new Error('deadline'); e.busy = true; throw e; }
+    if (Date.now() - start > 20000) { const e = new Error('deadline'); e.busy = true; throw e; }
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const timer = setTimeout(() => ctrl.abort(), 10000);
     let j;
     try {
       const r = await fetch(
@@ -156,12 +156,12 @@ async function fetchTikwmOnce(videoUrl) {
       j = await r.json();
     } catch (e) {
       clearTimeout(timer);
-      if (attempt < 2) { await sleep(800); continue; }
+      console.error('tikwm fetch failed:', e && e.name, e && e.message); if (attempt < 2) { await sleep(800); continue; }
       const err = new Error('source unreachable'); err.busy = true; throw err;
     }
     clearTimeout(timer);
     if (j && j.code === 0 && j.data) return j.data;
-    if (/limit/i.test((j && j.msg) || '')) {
+    if (j && j.code !== 0) console.error('tikwm msg:', j.code, j.msg); if (/limit/i.test((j && j.msg) || '')) {
       if (attempt < 2) { await sleep(1300); continue; }
       const err = new Error('rate limited'); err.busy = true; throw err;
     }
