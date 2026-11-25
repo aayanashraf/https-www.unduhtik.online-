@@ -5,3 +5,8 @@ public_backup*
 shots
 
 public_backup_*/
+
+audit.js
+fix_all.js
+fix_blog.py
+fix_index.py
